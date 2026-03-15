@@ -1,0 +1,551 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>思维倾向问卷</title>
+<style>
+
+*{
+  box-sizing:border-box;
+  margin:0;
+  padding:0;
+}
+
+body{
+  font-family:'Segoe UI','PingFang SC','Microsoft YaHei',sans-serif;
+  background:linear-gradient(135deg,#667eea 0%,#764ba2 100%);
+  min-height:100vh;
+  padding:20px;
+}
+
+.container{
+  max-width:800px;
+  margin:auto;
+  background:white;
+  padding:30px 35px;
+  border-radius:16px;
+  box-shadow:0 20px 60px rgba(0,0,0,0.15);
+}
+
+h1{
+  text-align:center;
+  font-size:28px;
+  color:#333;
+  margin-bottom:5px;
+}
+
+.subtitle{
+  text-align:center;
+  color:#888;
+  font-size:14px;
+  margin-bottom:25px;
+}
+
+/* 进度条 */
+.progress-wrap{
+  background:#eee;
+  border-radius:20px;
+  height:12px;
+  margin-bottom:10px;
+  overflow:hidden;
+  position:sticky;
+  top:10px;
+  z-index:100;
+  box-shadow:inset 0 1px 3px rgba(0,0,0,0.1);
+}
+
+.progress-bar{
+  height:100%;
+  width:0%;
+  background:linear-gradient(90deg,#667eea,#764ba2);
+  border-radius:20px;
+  transition:width 0.4s ease;
+}
+
+.progress-text{
+  text-align:center;
+  font-size:13px;
+  color:#999;
+  margin-bottom:20px;
+}
+
+/* 题目卡片 */
+.question{
+  margin-top:18px;
+  padding:18px 20px;
+  border-radius:12px;
+  background:#f9f9fb;
+  border:2px solid transparent;
+  transition:all 0.3s ease;
+}
+
+.question:hover{
+  border-color:#667eea;
+  box-shadow:0 4px 15px rgba(102,126,234,0.1);
+}
+
+.question.answered{
+  border-color:#4caf50;
+  background:#f0faf0;
+}
+
+.question b{
+  display:block;
+  font-size:15px;
+  color:#333;
+  margin-bottom:10px;
+}
+
+.options{
+  display:flex;
+  flex-wrap:wrap;
+  gap:8px;
+}
+
+.options label{
+  flex:1;
+  min-width:100px;
+  text-align:center;
+  padding:8px 5px;
+  border:2px solid #e0e0e0;
+  border-radius:8px;
+  cursor:pointer;
+  font-size:13px;
+  color:#555;
+  transition:all 0.2s ease;
+  user-select:none;
+}
+
+.options label:hover{
+  border-color:#667eea;
+  color:#667eea;
+  background:#f0f0ff;
+}
+
+.options input[type="radio"]{
+  display:none;
+}
+
+.options input[type="radio"]:checked + span{
+  font-weight:bold;
+}
+
+.options label.selected{
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  border-color:transparent;
+  transform:scale(1.03);
+  box-shadow:0 3px 10px rgba(102,126,234,0.3);
+}
+
+/* 提交按钮 */
+button{
+  width:100%;
+  padding:16px;
+  margin-top:30px;
+  font-size:18px;
+  font-weight:bold;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  border:none;
+  border-radius:12px;
+  cursor:pointer;
+  transition:all 0.3s ease;
+  box-shadow:0 5px 20px rgba(102,126,234,0.3);
+}
+
+button:hover{
+  transform:translateY(-2px);
+  box-shadow:0 8px 25px rgba(102,126,234,0.4);
+}
+
+button:active{
+  transform:translateY(0);
+}
+
+/* 返回顶部按钮 */
+.back-top{
+  position:fixed;
+  bottom:30px;
+  right:30px;
+  width:45px;
+  height:45px;
+  background:linear-gradient(135deg,#667eea,#764ba2);
+  color:white;
+  border:none;
+  border-radius:50%;
+  font-size:20px;
+  cursor:pointer;
+  display:none;
+  box-shadow:0 4px 15px rgba(0,0,0,0.2);
+  z-index:999;
+  transition:all 0.3s;
+}
+
+.back-top:hover{
+  transform:scale(1.1);
+}
+
+/* 结果区域 */
+.result{
+  margin-top:40px;
+  padding:25px;
+  background:linear-gradient(135deg,#f5f7ff,#ede7f6);
+  border-radius:16px;
+  display:none;
+}
+
+.result h2{
+  text-align:center;
+  color:#333;
+  margin-bottom:25px;
+  font-size:24px;
+}
+
+.result-item{
+  display:flex;
+  align-items:center;
+  margin-bottom:14px;
+}
+
+.result-label{
+  width:110px;
+  font-size:14px;
+  font-weight:bold;
+  color:#555;
+  flex-shrink:0;
+}
+
+.result-bar-wrap{
+  flex:1;
+  background:#e0e0e0;
+  border-radius:10px;
+  height:22px;
+  overflow:hidden;
+  margin:0 12px;
+}
+
+.result-bar{
+  height:100%;
+  border-radius:10px;
+  transition:width 1s ease;
+  width:0%;
+}
+
+.result-score{
+  width:50px;
+  text-align:right;
+  font-weight:bold;
+  font-size:15px;
+  color:#333;
+}
+
+.result-summary{
+  margin-top:25px;
+  padding:18px;
+  background:white;
+  border-radius:12px;
+  text-align:center;
+  font-size:16px;
+  color:#333;
+  box-shadow:0 2px 10px rgba(0,0,0,0.05);
+}
+
+.result-summary strong{
+  color:#764ba2;
+  font-size:20px;
+}
+
+/* 手机适配 */
+@media(max-width:600px){
+  .container{
+    padding:20px 15px;
+  }
+  .options{
+    flex-direction:column;
+  }
+  .options label{
+    min-width:auto;
+  }
+  h1{
+    font-size:22px;
+  }
+  .result-label{
+    width:80px;
+    font-size:12px;
+  }
+}
+
+</style>
+</head>
+<body>
+
+<div class="container">
+  <h1>🧠 思维倾向问卷</h1>
+  <p class="subtitle">请根据你的真实感受选择最符合你的选项（共65题）</p>
+
+  <div class="progress-wrap">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+  <div class="progress-text" id="progressText">已完成 0 / 65 题</div>
+
+  <div id="questions"></div>
+
+  <button onclick="submitTest()">📊 提交并查看结果</button>
+
+  <div id="result" class="result"></div>
+</div>
+
+<button class="back-top" id="backTop" onclick="window.scrollTo({top:0,behavior:'smooth'})">↑</button>
+
+<script>
+
+const questions = [
+  "1. 在他人面前表现得软弱是不可以忍受的",
+  "2. 我很难信任别人",
+  "3. 我经常怀疑别人的动机",
+  "4. 如果有必要我会利用别人",
+  "5. 我不太依赖别人",
+  "6. 我喜欢规则清晰",
+  "7. 如果别人对我不好我会记住",
+  "8. 我喜欢成为注意的中心",
+  "9. 我对事情的细节要求很高",
+  "10. 我觉得自己比很多人优秀",
+  "11. 我不喜欢事情混乱",
+  "12. 我更喜欢独处",
+  "13. 我觉得别人经常针对我",
+  "14. 我经常怀疑别人的意图",
+  "15. 我需要别人的支持",
+  "16. 我觉得自己很特别",
+  "17. 我对批评非常敏感",
+  "18. 我不喜欢独立做决定",
+  "19. 我喜欢事情完美",
+  "20. 如果被激怒我会反击",
+  "21. 我有时用消极方式表达不满",
+  "22. 我喜欢别人关注我",
+  "23. 我有时会违反规则",
+  "24. 我觉得别人可能伤害我",
+  "25. 我习惯和别人保持距离",
+  "26. 我喜欢被赞美",
+  "27. 我觉得自己值得特殊待遇",
+  "28. 我不太理解别人情感",
+  "29. 人际关系让我困惑",
+  "30. 我会反复检查事情",
+  "31. 我不喜欢依赖别人",
+  "32. 我不太在意社会规则",
+  "33. 我避免亲密关系",
+  "34. 我喜欢表现自己",
+  "35. 我可能利用别人达成目标",
+  "36. 我喜欢自己的世界",
+  "37. 我希望别人注意我",
+  "38. 我不太有罪恶感",
+  "39. 我害怕被拒绝",
+  "40. 我喜欢秩序",
+  "41. 我会间接表达愤怒",
+  "42. 我不太关心别人感受",
+  "43. 我避免亲密关系",
+  "44. 我需要别人陪伴",
+  "45. 我害怕失去支持",
+  "46. 我觉得自己很重要",
+  "47. 我可能拖延表达不满",
+  "48. 我容易怀疑别人",
+  "49. 我觉得别人可能伤害我",
+  "50. 我喜欢独立思考",
+  "51. 我不喜欢直接冲突",
+  "52. 我喜欢戏剧化表达",
+  "53. 我喜欢独处",
+  "54. 我喜欢被注意",
+  "55. 我希望别人喜欢我",
+  "56. 我不喜欢一个人",
+  "57. 我喜欢规则明确",
+  "58. 我觉得自己比别人更好",
+  "59. 我可能操纵别人",
+  "60. 我认为自己很特别",
+  "61. 我不太遵守规则",
+  "62. 我依赖重要的人",
+  "63. 我害怕被抛弃",
+  "64. 我的情绪变化很大",
+  "65. 我害怕被抛弃"
+];
+
+const options = [
+  {t:"完全认可",v:4},
+  {t:"十分认可",v:3},
+  {t:"比较认可",v:2},
+  {t:"有点认可",v:1},
+  {t:"完全不认可",v:0}
+];
+
+const scores = {
+  avoidant:[1,2,5,31,33,39,43],
+  dependent:[15,18,44,45,56,62,63],
+  passive:[4,7,20,21,41,47,51],
+  obsessive:[6,9,11,19,30,40,57],
+  antisocial:[23,32,35,38,42,59,61],
+  narcissistic:[10,16,26,27,46,58,60],
+  histrionic:[8,22,34,37,52,54,55],
+  schizoid:[12,25,28,29,36,50,53],
+  paranoid:[3,13,14,17,24,48,49],
+  borderline:[31,44,45,49,56,64,65]
+};
+
+const typeNames = {
+  avoidant:"回避型",
+  dependent:"依赖型",
+  passive:"被动攻击型",
+  obsessive:"强迫型",
+  antisocial:"反社会型",
+  narcissistic:"自恋型",
+  histrionic:"表演型",
+  schizoid:"分裂样",
+  paranoid:"偏执型",
+  borderline:"边缘型"
+};
+
+const colors = {
+  avoidant:"#42a5f5",
+  dependent:"#66bb6a",
+  passive:"#ffa726",
+  obsessive:"#ab47bc",
+  antisocial:"#ef5350",
+  narcissistic:"#ec407a",
+  histrionic:"#ffca28",
+  schizoid:"#78909c",
+  paranoid:"#7e57c2",
+  borderline:"#26c6da"
+};
+
+// 生成题目
+const qDiv = document.getElementById("questions");
+
+questions.forEach((q, i) => {
+  let div = document.createElement("div");
+  div.className = "question";
+  div.id = "question_" + (i+1);
+
+  let html = `<b>${q}</b><div class="options">`;
+
+  options.forEach((o, j) => {
+    html += `<label id="label_${i+1}_${j}" onclick="selectOption(${i+1}, ${j}, ${o.v})">
+      <input type="radio" name="q${i+1}" value="${o.v}">
+      <span>${o.t}</span>
+    </label>`;
+  });
+
+  html += "</div>";
+  div.innerHTML = html;
+  qDiv.appendChild(div);
+});
+
+// 选择选项
+function selectOption(qNum, optIdx, val) {
+  // 清除该题所有选中样式
+  for(let j = 0; j < options.length; j++){
+    document.getElementById("label_" + qNum + "_" + j).classList.remove("selected");
+  }
+  // 添加选中样式
+  document.getElementById("label_" + qNum + "_" + optIdx).classList.add("selected");
+  // 标记已回答
+  document.getElementById("question_" + qNum).classList.add("answered");
+  // 更新进度
+  updateProgress();
+}
+
+// 更新进度条
+function updateProgress(){
+  let answered = document.querySelectorAll(".question.answered").length;
+  let pct = Math.round((answered / 65) * 100);
+  document.getElementById("progressBar").style.width = pct + "%";
+  document.getElementById("progressText").textContent = "已完成 " + answered + " / 65 题";
+}
+
+// 返回顶部按钮
+window.addEventListener("scroll", function(){
+  document.getElementById("backTop").style.display = window.scrollY > 400 ? "block" : "none";
+});
+
+// 提交测试
+function submitTest(){
+
+  let answers = {};
+
+  for(let i = 1; i <= 65; i++){
+    let v = document.querySelector(`input[name="q${i}"]:checked`);
+    if(!v){
+      alert("⚠️ 请完成全部题目！还有未作答的题目。");
+      // 滚动到第一个未回答的题目
+      let unanswered = document.querySelector(".question:not(.answered)");
+      if(unanswered){
+        unanswered.scrollIntoView({behavior:"smooth", block:"center"});
+        unanswered.style.animation = "shake 0.5s ease";
+        setTimeout(() => unanswered.style.animation = "", 500);
+      }
+      return;
+    }
+    answers[i] = parseInt(v.value);
+  }
+
+  let result = {};
+  let maxScore = 0;
+  let maxType = "";
+
+  for(let type in scores){
+    result[type] = scores[type].reduce((sum, q) => sum + answers[q], 0);
+    if(result[type] > maxScore){
+      maxScore = result[type];
+      maxType = type;
+    }
+  }
+
+  let box = document.getElementById("result");
+  box.style.display = "block";
+
+  let html = `<h2>📊 测试结果</h2>`;
+
+  for(let type in result){
+    let pct = Math.round((result[type] / 28) * 100);
+    html += `
+      <div class="result-item">
+        <div class="result-label">${typeNames[type]}</div>
+        <div class="result-bar-wrap">
+          <div class="result-bar" id="bar_${type}" style="background:${colors[type]}"></div>
+        </div>
+        <div class="result-score">${result[type]} / 28</div>
+      </div>
+    `;
+  }
+
+  html += `
+    <div class="result-summary">
+      你的主要思维倾向为：<br>
+      <strong>${typeNames[maxType]}</strong>（得分 ${maxScore} 分）
+    </div>
+  `;
+
+  box.innerHTML = html;
+
+  // 动画延迟显示进度条
+  setTimeout(() => {
+    for(let type in result){
+      let pct = Math.round((result[type] / 28) * 100);
+      document.getElementById("bar_" + type).style.width = pct + "%";
+    }
+  }, 100);
+
+  box.scrollIntoView({behavior:"smooth"});
+}
+
+</script>
+
+<style>
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-8px)}
+  50%{transform:translateX(8px)}
+  75%{transform:translateX(-5px)}
+}
+</style>
+
+</body>
+</html>
